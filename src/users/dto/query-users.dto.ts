@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
@@ -24,6 +25,10 @@ export enum SortOrder {
 }
 
 export class QueryUsersDto {
+  @ApiPropertyOptional({
+    description: 'Case-insensitive substring match against name or email',
+    example: 'alice',
+  })
   @IsOptional()
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
@@ -32,11 +37,19 @@ export class QueryUsersDto {
   @MaxLength(100)
   search?: string;
 
+  @ApiPropertyOptional({
+    enum: UserRole,
+    description: 'Filter users by role',
+  })
   @IsOptional()
   @IsEnum(UserRole)
   role?: UserRole;
 
   // Explicit transform prevents Boolean("false") === true when implicit conversion runs on query strings.
+  @ApiPropertyOptional({
+    type: Boolean,
+    description: 'Filter by active status (true or false)',
+  })
   @IsOptional()
   @Transform(({ value }: { value: unknown }) => {
     if (value === 'true' || value === true) return true;
@@ -46,12 +59,21 @@ export class QueryUsersDto {
   @IsBoolean()
   isActive?: boolean;
 
+  @ApiPropertyOptional({
+    default: 1,
+    minimum: 1,
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   page: number = 1;
 
+  @ApiPropertyOptional({
+    default: 10,
+    minimum: 1,
+    maximum: 100,
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
@@ -59,10 +81,18 @@ export class QueryUsersDto {
   @Max(100)
   limit: number = 10;
 
+  @ApiPropertyOptional({
+    enum: UserSortField,
+    default: UserSortField.ID,
+  })
   @IsOptional()
   @IsEnum(UserSortField)
   sortBy: UserSortField = UserSortField.ID;
 
+  @ApiPropertyOptional({
+    enum: SortOrder,
+    default: SortOrder.ASC,
+  })
   @IsOptional()
   @IsEnum(SortOrder)
   sortOrder: SortOrder = SortOrder.ASC;

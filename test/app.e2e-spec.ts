@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from './../src/app.module.js';
+import { setupSwagger } from './../src/config/swagger.config.js';
 
 interface Envelope<T> {
   success: boolean;
@@ -42,6 +43,7 @@ describe('User Management API (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    setupSwagger(app);
     await app.init();
 
     const adminLogin = await request(app.getHttpServer())
@@ -205,5 +207,23 @@ describe('User Management API (e2e)', () => {
     expect(
       (deletedRes.body as Envelope<{ deleted: boolean }>).data.deleted,
     ).toBe(true);
+  });
+
+  it('serves Swagger UI at /docs and OpenAPI JSON at /docs-json publicly', async () => {
+    await request(app.getHttpServer()).get('/docs').expect(200);
+
+    const specRes = await request(app.getHttpServer())
+      .get('/docs-json')
+      .expect(200);
+
+    const spec = specRes.body as {
+      openapi: string;
+      paths: Record<string, unknown>;
+      components?: { securitySchemes?: Record<string, unknown> };
+    };
+    expect(spec.openapi).toMatch(/^3\./);
+    expect(spec.paths['/users']).toBeDefined();
+    expect(spec.paths['/auth/login']).toBeDefined();
+    expect(spec.components?.securitySchemes?.bearer).toBeDefined();
   });
 });

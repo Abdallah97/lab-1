@@ -8,10 +8,12 @@ export interface AppConfig {
     expiresIn: string;
   };
   requestTimeoutMs: number;
+  swaggerEnabled: boolean;
 }
 
 export default (): AppConfig => {
   const nodeEnv = (process.env.NODE_ENV ?? 'development') as AppEnvironment;
+  const swaggerEnv = process.env.SWAGGER_ENABLED;
 
   return {
     nodeEnv,
@@ -22,5 +24,9 @@ export default (): AppConfig => {
       expiresIn: process.env.JWT_EXPIRES_IN ?? '1h',
     },
     requestTimeoutMs: Number(process.env.REQUEST_TIMEOUT_MS ?? 5000),
+    swaggerEnabled:
+      swaggerEnv !== undefined
+        ? swaggerEnv === 'true'
+        : nodeEnv !== 'production',
   };
 };

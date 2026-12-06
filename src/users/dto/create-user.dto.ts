@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
@@ -12,6 +13,11 @@ import {
 import { UserRole } from '../../common/enums/user-role.enum.js';
 
 export class CreateUserDto {
+  @ApiProperty({
+    example: 'Diana Prince',
+    minLength: 2,
+    maxLength: 80,
+  })
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )
@@ -21,6 +27,10 @@ export class CreateUserDto {
   @MaxLength(80)
   name: string;
 
+  @ApiProperty({
+    example: 'diana@example.com',
+    maxLength: 120,
+  })
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
@@ -28,15 +38,29 @@ export class CreateUserDto {
   @MaxLength(120)
   email: string;
 
+  @ApiProperty({
+    example: 'Password123!',
+    minLength: 8,
+    maxLength: 72,
+  })
   @IsString()
   @MinLength(8)
   @MaxLength(72)
   password: string;
 
+  @ApiPropertyOptional({
+    enum: UserRole,
+    default: UserRole.MEMBER,
+    example: UserRole.MEMBER,
+  })
   @IsOptional()
   @IsEnum(UserRole)
   role?: UserRole;
 
+  @ApiPropertyOptional({
+    default: true,
+    example: true,
+  })
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
